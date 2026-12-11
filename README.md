@@ -8,6 +8,56 @@ robot arm + camera, and a speech client (`mcpclient_speech/`) lets you talk to
 it — face recognition, multi-language speech in/out, and an LLM (via Ollama)
 that calls the robot's MCP tools.
 
+### Start here
+
+**Double-click `CandyTron.command`** in Finder (or run `./CandyTron.command`).
+
+1. It first checks that everything is installed and every model is
+   downloaded, and prints a list with **OK**, **MISSING** (with how to get
+   it) or **NOTE** (optional). If something needed is missing, it offers to
+   run `./setup.sh`, which installs and downloads it. The first time this
+   takes a while: about 23 GB of models, of which ~13 GB are needed and the
+   rest are the nicer voices.
+2. The control panel opens in the browser at <http://127.0.0.1:8090>.
+3. Choose what to use:
+   - **No robot at hand:** tick *sim robot* and pick *Simulated table (no
+     camera)* as table camera.
+   - **Real robot:** connect the Ned2 with the Ethernet cable and switch it on
+     (it takes 1–2 minutes to boot). Its address on the cable is
+     `169.254.200.200`; the *Find* button next to *Robot IP* searches if it is
+     not there. Untick *sim robot*, then pick the
+     table camera (looking down at the board) and the people camera by their
+     pictures.
+   - **Microphone:** pick the one closest to the visitors.
+4. Press **Start** and wait for **READY**. Then say hello and ask for a candy.
+
+**Stop** in the panel stops the robot, voices and listening; the panel then
+shows camera previews again. **Closing the Terminal window** quits
+everything and frees the cameras. The panel remembers your choices for next
+time.
+
+| Problem | What to do |
+|---|---|
+| Robot not found | Is it on and done booting? Is the cable in? Press *Find* next to *Robot IP*. |
+| A camera shows "in use" or black | Another program has it (Zoom, Teams, an old panel). Close that program. |
+| It does not hear you | Pick another microphone (Stop, change, Start). The live transcript shows what it heard. |
+| The panel does not open | Open <http://127.0.0.1:8090> by hand. |
+| Something is stuck | Close the Terminal window, run `./stop-demo.sh`, double-click again. |
+
+`./CandyTron.command --check` only runs the check, without starting anything.
+
+| Model | Size | Needed for | Where it comes from |
+|---|---|---|---|
+| `gemma4:latest` (Ollama) | ~10 GB | always: the brain | `ollama pull gemma4:latest` |
+| Whisper large-v3-turbo (MLX) | ~3 GB | hearing, when the panel's ear is *whisper* (default) | HuggingFace, downloaded by `setup.sh` |
+| InsightFace `buffalo_l` | ~300 MB | recognising faces | downloaded by `setup.sh` |
+| Piper voices | ~500 MB | speech when the voice server is off | `setup.sh` (`face/download_models.py`) |
+| YOLO `best-m.pt` | 40 MB | the real table camera (not the simulator) | `models/candytron-yolo11m-17cls.pt` in [candy-dataset](https://github.com/joakimeriksson/candy-dataset); `setup.sh` clones it next to this repo and copies it |
+| Kokoro, Swedish voices, voice id | ~3 GB | the nicer voices (kokoro-voice-server) | HuggingFace, on the voice server's first start |
+| VoxCPM2 + Klara/Viktor clips | ~6 GB | the expressive voices (optional) | HuggingFace, plus clips from the `swedish-kokoro` checkout |
+
+The sections below are for running parts by hand.
+
 ### Setup (one command)
 
 ```bash
@@ -22,9 +72,12 @@ Piper voices (offline fallback), clones and syncs
 as a sibling checkout (`../kokoro-voice-server`, override with
 `KOKORO_VOICE_SERVER_DIR`), and warms the InsightFace face model.
 
-One thing it can only *check*: the YOLO candy-detection weights
-`candytron_mcp/models/best-m.pt` are not in git — copy them from the machine
-that trained them before using the real table camera.
+It also downloads the Whisper model and fetches the YOLO candy model
+`candytron_mcp/models/best-m.pt`, which is not in this repo: it is
+`models/candytron-yolo11m-17cls.pt` in
+[candy-dataset](https://github.com/joakimeriksson/candy-dataset), cloned to
+`../candy-yolo11-dataset` (or set `CANDY_YOLO_WEIGHTS`). It ends with the same
+check as `./CandyTron.command --check`.
 
 ### Run
 

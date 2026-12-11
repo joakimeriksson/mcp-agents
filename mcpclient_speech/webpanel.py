@@ -408,7 +408,7 @@ class Panel:
             self.start(skip_auto=True, reason="restart")
             return
         if was_stopping:
-            self.set_banner("Stopped.", "info")
+            self.set_banner("Stopped. Press Start to run again; close the Terminal window to quit.", "info")
             self.cams.start()
             return
         # Exited on its own: supervise.

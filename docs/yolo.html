@@ -185,7 +185,8 @@ cp ../mcp-agents/candytron_mcp/captures/20261218-104359/yolo/labels/* raw/labels
       <h3>Train</h3>
 <pre><code>uv run python train_val_split.py --datapath raw --train_pct 0.8
 uv run yolo detect train data=data.yaml model=yolo11m.pt epochs=100 imgsz=640 degrees=180 device=mps</code></pre>
-      <p>About 15 minutes on an M-series Mac. The result is
+      <p>About 50 minutes on an M-series Mac for 200 photos (December 2026, an M5 Max
+        while CandyTron was running; stop CandyTron to make it faster). The result is
         <code>runs/detect/train/weights/best.pt</code> (the folder number goes up each run).
         At the end it prints precision and recall for every candy: the new one should be
         close to the others.</p>

@@ -6,7 +6,9 @@ packets for the robot leave through Wi-Fi/office LAN and never arrive. Instead
 of asking for a sudo `route add`, robot sockets are pinned to the interface that
 actually sits on 169.254.x.x (IP_BOUND_IF), which needs no privileges.
 
-Override the choice with ROBOT_IFACE=en12 (or ROBOT_IFACE= to disable).
+Override the choice with ROBOT_IFACE=en12 (or ROBOT_IFACE= to disable). Only
+169.254.x.x addresses are pinned; the Mac needs one on the cable's port too
+(macOS gives itself one, or set e.g. 169.254.200.1/16 by hand).
 """
 from __future__ import annotations
 
@@ -21,16 +23,33 @@ IP_BOUND_IF = 25  # <netinet/in.h>, macOS
 
 
 def link_local_iface(ip: str) -> str | None:
-    """The interface to pin `ip` to, or None when no pinning is needed."""
-    if "ROBOT_IFACE" in os.environ:
-        return os.environ["ROBOT_IFACE"].strip() or None
+    """The interface to pin `ip` to, or None when no pinning is needed.
+
+    Only link-local IPv4 addresses (the robot on the cable) are ever pinned:
+    localhost, the robot's Wi-Fi hotspot and everything else keep the normal
+    routing, also when ROBOT_IFACE is set.
+    """
     if sys.platform != "darwin":
         return None
     try:
-        if not ipaddress.ip_address(ip).is_link_local:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return None
+    if addr.version != 4 or not addr.is_link_local:
+        return None
+    if "ROBOT_IFACE" in os.environ:
+        name = os.environ["ROBOT_IFACE"].strip()
+        if not name:
             return None
+        try:
+            socket.if_nametoindex(name)
+        except OSError:
+            print(f"robot_link: ROBOT_IFACE={name!r} is not a network interface; ignoring it")
+            return None
+        return name
+    try:
         out = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=3).stdout
-    except (ValueError, OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError):
         return None
     candidates = []
     for block in re.split(r"\n(?=\S)", out):

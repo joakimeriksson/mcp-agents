@@ -85,7 +85,10 @@ Outside software it uses: [Ollama](https://ollama.com) with
    - **Real robot:** connect the Ned2 with the Ethernet cable and switch it on
      (it takes 1–2 minutes to boot). Its address on the cable is
      `169.254.200.200`; the *Find* button next to *Robot IP* searches if it is
-     not there. Untick *sim robot*, then pick the
+     not there. The Mac's Ethernet port needs an address in the same range
+     (169.254.x.x): macOS usually gives itself one; if not, set one by hand
+     (System Settings → Network → the Ethernet adapter → Details → TCP/IP:
+     Manually, `169.254.200.1`, subnet `255.255.0.0`). Untick *sim robot*, then pick the
      table camera (looking down at the board) and the people camera by their
      pictures.
    - **Microphone:** pick the one closest to the visitors.
@@ -98,7 +101,7 @@ time.
 
 | Problem | What to do |
 |---|---|
-| Robot not found | Is it on and done booting? Is the cable in? Press *Find* next to *Robot IP*. |
+| Robot not found | Is it on and done booting? Is the cable in? Does the Mac's Ethernet port have a 169.254.x.x address (see *Real robot* above)? Press *Find* next to *Robot IP*. |
 | A camera shows "in use" or black | Another program has it (Zoom, Teams, an old panel). Close that program. |
 | It does not hear you | Pick another microphone (Stop, change, Start). The live transcript shows what it heard. |
 | The panel does not open | Open <http://127.0.0.1:8090> by hand. |

@@ -3,6 +3,8 @@ import os
 import yaml
 from pyniryo import *
 
+import robot_link
+
 DEFAULT_ROBOT_IP = '10.10.10.10'
 HOME_POSE = PoseObject(x=0.1340, y=-0.0001, z=0.1649, roll=0.002, pitch=1.006, yaw=-0.001, metadata=PoseMetadata.v1())
 BASE_POSE_FILE = 'base-saved-poses.yaml'
@@ -28,6 +30,9 @@ class Ned2:
         self.poses = self._load_poses_from_yaml(self._pose_file)
 
     def open(self) -> bool:
+        iface = robot_link.patch_pyniryo(self._host)
+        if iface:
+            print(f"Ned2: reaching {self._host} through {iface}")
         self.robot = NiryoRobot(self._host)
         self.robot.calibrate_auto()
         self.robot.update_tool()

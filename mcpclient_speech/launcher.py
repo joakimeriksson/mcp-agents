@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import importlib.util
 import json
 import math
 import os
@@ -52,6 +53,12 @@ ROOT = os.path.dirname(HERE)
 START_SCRIPT = os.path.join(ROOT, "scripts", "start-candytron.sh")
 CLIENT_SCRIPT = os.path.join(HERE, "mcpclient_speech_face.py")
 CANDYTRON_DIR = os.path.join(ROOT, "candytron_mcp")
+
+# Shared with candytron_mcp: pins robot sockets to the cable's interface, so a
+# 169.254 robot is reachable even when macOS routes 169.254/16 out of Wi-Fi.
+_spec = importlib.util.spec_from_file_location("robot_link", os.path.join(CANDYTRON_DIR, "robot_link.py"))
+robot_link = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(robot_link)
 CONFIG_PATH = os.path.expanduser("~/.config/candytron/launcher.json")
 RECAL_FLAG = os.environ.get("CANDYTRON_RECALIBRATE_FLAG", "/tmp/candytron-recalibrate")
 LOG_DIR = os.environ.get("CANDYTRON_LOG_DIR", "/tmp")
@@ -112,10 +119,12 @@ def tcp_open(host: str, port: int, timeout: float = 1.5) -> bool:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except OSError:
         return False
+    iface = robot_link.link_local_iface(host)
     for fam, typ, proto, _cn, addr in infos:
         s = socket.socket(fam, typ, proto)
         s.settimeout(timeout)
         try:
+            robot_link.pin(s, iface)
             s.connect(addr)
             return True
         except OSError:

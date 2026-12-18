@@ -30,6 +30,6 @@ fi
 if [[ "${1:-}" == "--purge" || "${2:-}" == "--purge" ]]; then
     # Forget the opt-in voice store (persist_named). Face enrolments live in
     # face/known_faces/ and are left alone; delete that directory by hand.
-    rm -rf "$(dirname "$0")/mcpclient_speech/known_voices" && echo "[stop-demo] purged mcpclient_speech/known_voices"
+    rm -rf "$(dirname "$0")/../mcpclient_speech/known_voices" && echo "[stop-demo] purged mcpclient_speech/known_voices"
 fi
 echo "[stop-demo] done"

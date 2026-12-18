@@ -1,0 +1,177 @@
+/* CandyTron 4000 docs. Colours come from the real table: a blue table,
+   white paper with black rounded boxes, the blue Ned2 arm, candy wrappers. */
+:root {
+  --table: #2a6aad;        /* the blue table */
+  --table-deep: #1d4f86;
+  --ned: #1478d7;          /* the Ned2 arm: links, focus */
+  --ink: #18263d;          /* text, the printed boxes */
+  --ink-soft: #4a5a72;
+  --paper: #ffffff;
+  --paper-shade: #f0f4f9;
+  --rule: #d5deea;
+  --plopp: #cf3a2e;        /* warnings */
+  --plopp-bg: #fdf0ee;
+  --mint: #2f8f5b;         /* OK */
+  --code-bg: #14233a;
+  --code-ink: #e3ebf6;
+  --on-table: #ffffff;
+  --on-table-soft: #cfe0f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --table: #1f538c; --table-deep: #173f6b; --ned: #6db3ff;
+    --ink: #e2e9f3; --ink-soft: #a7b5c8; --paper: #0e1828; --paper-shade: #16233a;
+    --rule: #2a3a55; --plopp: #ff8a7d; --plopp-bg: #2c1a1c; --mint: #6fd39b;
+    --code-bg: #08111f; --code-ink: #dfe8f5;
+  }
+}
+:root[data-theme="dark"] {
+  --table: #1f538c; --table-deep: #173f6b; --ned: #6db3ff;
+  --ink: #e2e9f3; --ink-soft: #a7b5c8; --paper: #0e1828; --paper-shade: #16233a;
+  --rule: #2a3a55; --plopp: #ff8a7d; --plopp-bg: #2c1a1c; --mint: #6fd39b;
+  --code-bg: #08111f; --code-ink: #dfe8f5;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.125rem/1.6 "Source Sans 3", system-ui, sans-serif;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--ned); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ned); outline-offset: 2px; border-radius: 3px; }
+
+/* ---------------------------------------------------------------- header */
+.bar {
+  background: var(--table);
+  color: var(--on-table);
+}
+.bar-inner {
+  max-width: 68rem; margin: 0 auto; padding: 0.9rem 1rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.6rem;
+}
+.brand {
+  font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 800;
+  font-size: 1.15rem; letter-spacing: -0.01em;
+  color: var(--on-table); text-decoration: none; margin-right: auto;
+}
+.bar nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+.bar nav a { color: var(--on-table-soft); text-decoration: none; padding: 0.15rem 0; }
+.bar nav a:hover { color: var(--on-table); }
+.bar nav a[aria-current="page"] { color: var(--on-table); border-bottom: 2px solid var(--on-table); }
+
+/* The start page: the table itself is the hero. */
+.hero { background: var(--table); color: var(--on-table); overflow: hidden; }
+.hero-inner {
+  max-width: 68rem; margin: 0 auto; padding: 2.5rem 1rem 0;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 2.5rem; align-items: end;
+}
+.hero h1 {
+  font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 900;
+  font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: 0.95; letter-spacing: -0.03em;
+  margin: 0 0 1.2rem;
+}
+.hero h1 span { display: block; font-weight: 300; font-stretch: 100%; }
+.hero p { color: var(--on-table-soft); font-size: 1.2rem; max-width: 34rem; margin: 0 0 2.5rem; }
+.hero figure { margin: 0; align-self: end; }
+.hero figure img {
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+}
+.hero figcaption { color: var(--on-table-soft); font-size: 0.85rem; padding: 0.5rem 0 1rem; }
+
+/* ------------------------------------------------------------ the page */
+main { max-width: 68rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+.prose { max-width: 44rem; }
+.page-title {
+  font-family: "Archivo", sans-serif; font-stretch: 125%; font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0.5rem 0 1rem;
+}
+.lead { font-size: 1.2rem; color: var(--ink-soft); margin-top: 0; }
+h2 {
+  font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 750;
+  font-size: 1.6rem; line-height: 1.2; margin: 3rem 0 0.8rem;
+}
+h3 { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 1.15rem; margin: 2rem 0 0.4rem; }
+p, ul, ol { margin: 0 0 1rem; }
+li { margin-bottom: 0.35rem; }
+strong { font-weight: 700; }
+
+code {
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.88em;
+  background: var(--paper-shade); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05em 0.3em;
+}
+pre {
+  background: var(--code-bg); color: var(--code-ink);
+  border-radius: 10px; padding: 1rem 1.1rem; margin: 0 0 1.2rem;
+  overflow-x: auto; font-size: 0.9rem; line-height: 1.55;
+}
+pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+pre .c { color: #8ea6c6; }   /* comments in shell snippets */
+
+/* Steps: numbered like the rounded boxes printed on the candy board.
+   Only for things that really happen in order. */
+ol.steps { list-style: none; padding: 0; counter-reset: step; }
+ol.steps > li {
+  counter-increment: step; position: relative;
+  padding-left: 3.6rem; margin-bottom: 1.6rem; min-height: 2.6rem;
+}
+ol.steps > li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: -0.1rem;
+  width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+  border: 3px solid var(--ink); border-radius: 10px;
+  font-family: "Archivo", sans-serif; font-weight: 800; font-size: 1.1rem;
+}
+ol.steps > li > h3:first-child, ol.steps > li > p:first-child { margin-top: 0.2rem; }
+ol.steps > li > h3:first-child { margin-bottom: 0.3rem; }
+
+/* Two ways to run it, side by side. */
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.2rem; margin: 1rem 0 1.5rem; }
+.choice { border: 2px solid var(--rule); border-radius: 12px; padding: 1.1rem 1.2rem 0.4rem; }
+.choice h3 { margin-top: 0; }
+
+/* Where to go next: plain list, the page names carry it. */
+.next { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem 2rem; }
+.next li { border-top: 3px solid var(--ink); padding-top: 0.7rem; }
+.next a { font-family: "Archivo", sans-serif; font-weight: 750; font-size: 1.15rem; text-decoration: none; }
+.next a:hover { text-decoration: underline; }
+.next p { color: var(--ink-soft); margin: 0.2rem 0 1rem; }
+
+.note, .warn { border-radius: 10px; padding: 0.8rem 1rem; margin: 0 0 1.2rem; }
+.note { background: var(--paper-shade); }
+.warn { background: var(--plopp-bg); border-left: 5px solid var(--plopp); }
+.note p:last-child, .warn p:last-child { margin-bottom: 0; }
+
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.8rem 0.55rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+
+figure.shot { margin: 1.2rem 0 1.6rem; }
+figure.shot img { border-radius: 10px; border: 1px solid var(--rule); }
+figure.shot figcaption { color: var(--ink-soft); font-size: 0.9rem; margin-top: 0.5rem; }
+
+/* The parts diagram on inside.html */
+.diagram { margin: 1rem 0 2rem; }
+.diagram svg { width: 100%; height: auto; max-width: 52rem; }
+.diagram text { font-family: "Source Sans 3", sans-serif; fill: var(--ink); }
+.diagram .sub { fill: var(--ink-soft); font-size: 12px; }
+.diagram .box { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.diagram .box.blue { fill: var(--paper-shade); }
+.diagram .line { stroke: var(--ink-soft); stroke-width: 1.6; fill: none; }
+.diagram .arrow { fill: var(--ink-soft); }
+
+footer { border-top: 1px solid var(--rule); }
+footer div { max-width: 68rem; margin: 0 auto; padding: 1.2rem 1rem 2rem; color: var(--ink-soft); font-size: 0.9rem; }
+
+@media (max-width: 760px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 0; padding-top: 2rem; }
+  .hero p { margin-bottom: 1.6rem; }
+  ol.steps > li { padding-left: 3.1rem; }
+  ol.steps > li::before { width: 2.2rem; height: 2.2rem; }
+}

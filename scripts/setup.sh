@@ -7,11 +7,10 @@
 #   - a check for the YOLO candy-detection model the real camera needs
 #
 # Re-run any time; every step is a no-op when already done.
-# Then: ./start-candytron.sh --sim     (simulated)   or
-#       ./start-candytron.sh --robot-ip 10.10.10.10  (real robot)
+# Then: double-click CandyTron.command (it checks everything, then starts).
 
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VOICE_DIR="${KOKORO_VOICE_SERVER_DIR:-$ROOT/../kokoro-voice-server}"
 OLLAMA_MODEL="${OLLAMA_MODEL:-gemma4:latest}"
 
@@ -68,23 +67,39 @@ from insightface.app import FaceAnalysis
 FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider']).prepare(ctx_id=-1, det_size=(640, 640))
 print('ready')" 2>/dev/null | tail -1)
 
+step "Speech recognition model (Whisper large-v3-turbo for MLX, ~3 GB, one-time download)"
+(cd "$ROOT/face" && uv run python -c "
+from huggingface_hub import snapshot_download
+snapshot_download('${CANDYTRON_LID_MODEL:-mlx-community/whisper-large-v3-turbo}')
+print('ready')" 2>/dev/null | tail -1) || echo "could not download it now; it downloads on the first start"
+
 step "Candy-detection model for the real table camera"
-YOLO_SRC="${CANDY_YOLO_WEIGHTS:-$ROOT/../candytron-demo/systems/detector/models/best-m.pt}"
+# Published in github.com/joakimeriksson/candy-dataset (models/), cloned next to this repo.
+DATASET_DIR="$ROOT/../candy-yolo11-dataset"
+YOLO_SRC="${CANDY_YOLO_WEIGHTS:-$DATASET_DIR/models/candytron-yolo11m-17cls.pt}"
 if [[ -f "$ROOT/candytron_mcp/models/best-m.pt" ]]; then
     echo "found candytron_mcp/models/best-m.pt"
-elif [[ -f "$YOLO_SRC" ]]; then
-    mkdir -p "$ROOT/candytron_mcp/models" && cp "$YOLO_SRC" "$ROOT/candytron_mcp/models/best-m.pt"
-    echo "copied from $YOLO_SRC"
 else
-    cat <<MSG
-MISSING: candytron_mcp/models/best-m.pt (YOLO weights trained on the candy set;
-not in git). Copy it from the machine that trained it (candytron-demo/systems/detector/models/,
-or set CANDY_YOLO_WEIGHTS=/path/to/best-m.pt)
-before running with the real camera. Simulated mode (--sim) does not need it.
+    if [[ ! -f "$YOLO_SRC" && -z "${CANDY_YOLO_WEIGHTS:-}" && ! -d "$DATASET_DIR" ]]; then
+        echo "cloning github.com/joakimeriksson/candy-dataset to $DATASET_DIR (the trained models are in it)"
+        git clone https://github.com/joakimeriksson/candy-dataset "$DATASET_DIR" || true
+    fi
+    if [[ -f "$YOLO_SRC" ]]; then
+        mkdir -p "$ROOT/candytron_mcp/models" && cp "$YOLO_SRC" "$ROOT/candytron_mcp/models/best-m.pt"
+        echo "copied from $YOLO_SRC"
+    else
+        cat <<MSG
+MISSING: candytron_mcp/models/best-m.pt (the YOLO candy model; not in this repo).
+It is models/candytron-yolo11m-17cls.pt in github.com/joakimeriksson/candy-dataset;
+clone that next to this repo, or set CANDY_YOLO_WEIGHTS=/path/to/the.pt, and run
+scripts/setup.sh again. Only the real table camera needs it; the simulator works without.
 MSG
+    fi
 fi
 
 echo
-echo "Setup complete."
-echo "  Simulated demo:  ./start-candytron.sh --sim"
-echo "  Real robot:      ./start-candytron.sh --robot-ip 10.10.10.10 [--robot-camera N] [--camera M]"
+echo "Setup complete. What is there now:"
+echo
+"$ROOT/CandyTron.command" --check || true
+echo
+echo "Start CandyTron: double-click CandyTron.command (or ./CandyTron.command)."

@@ -68,8 +68,8 @@ python hardware_devices.py -c            # cameras
 uv run python mcpclient_speech_face.py -m   # built into face client
 uv run python mcpclient_speech_face.py -l   # list cameras
 
-# Start the candytron MCP server + face client together (tmux)
-./start-candytron.sh
+# Start everything (from the repo root)
+../CandyTron.command
 ```
 
 The MCP server must already be running on SSE before the client starts.

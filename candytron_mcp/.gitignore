@@ -1,3 +1,4 @@
-# YOLO candy-detection weights (not in git; copied by ../setup.sh)
+# YOLO candy-detection weights (not in git; copied by ../scripts/setup.sh)
 models/
 scene-log/
+captures/

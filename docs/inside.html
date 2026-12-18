@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How CandyTron works</title>
+<meta name="description" content="The parts of CandyTron 4000, how a conversation turns into a robot move, the ports and models, and what stays on the Mac.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">CandyTron 4000</a>
+    <nav aria-label="Pages">
+      <a href="index.html">Start</a>
+      <a href="run.html">Running it</a>
+      <a href="yolo.html">Teach it a new candy</a>
+      <a href="inside.html" aria-current="page">How it works</a>
+      <a href="https://github.com/joakimeriksson/mcp-agents">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="prose">
+  <h1 class="page-title">How it works</h1>
+  <p class="lead">Five programs on one Mac. The robot is a tool that a language model can
+    use, through the Model Context Protocol (MCP); that is where the repository's name,
+    mcp-agents, comes from.</p>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 820 420" role="img" aria-labelledby="dtitle">
+  <title id="dtitle">The speech client takes sound from the microphone and pictures from the people camera, asks gemma4 what to do, speaks through the voice server, and moves candy through the CandyTron MCP server, which uses the table camera with YOLO and drives the Ned2 arm or the simulator.</title>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+
+  <rect class="box" x="10" y="40" width="190" height="74" rx="12"/>
+  <text x="105" y="72" text-anchor="middle" font-weight="700">Microphone</text>
+  <text x="105" y="94" text-anchor="middle" class="sub">and the people camera</text>
+
+  <rect class="box blue" x="290" y="26" width="240" height="102" rx="12"/>
+  <text x="410" y="60" text-anchor="middle" font-weight="700" font-size="17">Speech client</text>
+  <text x="410" y="82" text-anchor="middle" class="sub">hears, sees faces, remembers people</text>
+  <text x="410" y="102" text-anchor="middle" class="sub">mcpclient_speech + face</text>
+
+  <rect class="box" x="620" y="40" width="190" height="74" rx="12"/>
+  <text x="715" y="72" text-anchor="middle" font-weight="700">gemma4</text>
+  <text x="715" y="94" text-anchor="middle" class="sub">Ollama, :11434</text>
+
+  <rect class="box" x="620" y="170" width="190" height="74" rx="12"/>
+  <text x="715" y="202" text-anchor="middle" font-weight="700">Voice server</text>
+  <text x="715" y="224" text-anchor="middle" class="sub">Kokoro voices, :8880</text>
+
+  <rect class="box blue" x="290" y="190" width="240" height="102" rx="12"/>
+  <text x="410" y="226" text-anchor="middle" font-weight="700" font-size="17">CandyTron MCP server</text>
+  <text x="410" y="248" text-anchor="middle" class="sub">knows the table, moves candy</text>
+  <text x="410" y="268" text-anchor="middle" class="sub">candytron_mcp, :7999</text>
+
+  <rect class="box" x="10" y="204" width="190" height="74" rx="12"/>
+  <text x="105" y="236" text-anchor="middle" font-weight="700">Table camera</text>
+  <text x="105" y="258" text-anchor="middle" class="sub">YOLO finds the candy</text>
+
+  <rect class="box" x="290" y="340" width="240" height="66" rx="12"/>
+  <text x="410" y="370" text-anchor="middle" font-weight="700">Ned2 arm</text>
+  <text x="410" y="390" text-anchor="middle" class="sub">or the simulated table</text>
+
+  <path class="line" d="M200 77 H288" marker-end="url(#ah)"/>
+  <path class="line" d="M532 70 H618" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <path class="line" d="M500 128 L640 168" marker-end="url(#ah)"/>
+  <text x="595" y="138" class="sub">speak</text>
+  <path class="line" d="M410 130 V188" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <text x="418" y="164" class="sub">tools</text>
+  <path class="line" d="M200 241 H288" marker-end="url(#ah)"/>
+  <path class="line" d="M410 294 V338" marker-end="url(#ah)"/>
+</svg>
+</figure>
+
+<div class="prose">
+  <p>The <strong>control panel</strong> (<code>:8090</code>) starts these in order, watches
+    them while they run, and restarts the stack if it falls over.</p>
+
+  <h2 id="turn">From "can I have a Plopp?" to a candy in your hand</h2>
+  <ol class="steps">
+    <li><p>The speech client hears that someone is talking, waits for the sentence to
+      end, and turns it into text with Whisper (or gives the sound straight to gemma4).</p></li>
+    <li><p>It looks at the people camera to see who is talking. A face it has seen before
+      brings back the name and what it remembers about that person.</p></li>
+    <li><p>gemma4 gets the sentence, who is asking, and the latest view of the table: which
+      candy is in which box, described in the visitor's language.</p></li>
+    <li><p>It answers, and if a candy should move, it calls the MCP server's
+      <code>move_between</code> tool, for example from box B1 to the hand-out spot O0.</p></li>
+    <li><p>The MCP server moves the arm, the voice server speaks the answer, and the table
+      camera sees the new state of the board for the next question.</p></li>
+  </ol>
+
+  <h2 id="ports">Ports</h2>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Address</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td><code>127.0.0.1:8090</code></td><td>Control panel</td></tr>
+    <tr><td><code>127.0.0.1:7999</code></td><td>CandyTron MCP server (<code>/sse</code> for clients, <code>/sim</code> for the simulated table)</td></tr>
+    <tr><td><code>127.0.0.1:8880</code></td><td>kokoro-voice-server</td></tr>
+    <tr><td><code>127.0.0.1:11434</code></td><td>Ollama with gemma4</td></tr>
+    <tr><td><code>169.254.200.200:9090</code></td><td>The Ned2 robot, on the Ethernet cable</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="prose">
+  <h2 id="code">Where the code is</h2>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Folder or repository</th><th>What is in it</th></tr></thead>
+  <tbody>
+    <tr><td><code>candytron_mcp/</code></td><td>The MCP server: table camera, YOLO, board calibration, the arm, the simulator, the candy descriptions (<code>transtable.py</code>), the training-photo tools.</td></tr>
+    <tr><td><code>mcpclient_speech/</code></td><td>The speech client, the control panel and its settings (<code>config.toml</code>).</td></tr>
+    <tr><td><code>face/</code></td><td>Shared listening, speaking, face recognition and people memory; the prompts.</td></tr>
+    <tr><td><code>scripts/</code></td><td>Installer and helper scripts.</td></tr>
+    <tr><td><a href="https://github.com/joakimeriksson/kokoro-voice-server">kokoro-voice-server</a></td><td>The voices, cloned next to this repository.</td></tr>
+    <tr><td><a href="https://github.com/joakimeriksson/candy-dataset">candy-dataset</a></td><td>Candy photos, labels and trained YOLO models.</td></tr>
+    <tr><td><a href="https://github.com/joakimeriksson/swedish-kokoro">swedish-kokoro</a></td><td>How the Swedish voices were made, and the reference clips for the expressive voices. Optional.</td></tr>
+    <tr><td><a href="https://github.com/cluster1-arrowcolony/candytron-demo">candytron-demo</a></td><td>An earlier CandyTron built as Arrowhead/ColonyOS services. A separate demo.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="prose">
+  <h2 id="privacy">What stays on the Mac</h2>
+  <p>Everything. Speech, pictures and transcripts never leave the computer; the models are
+    downloaded once and then run locally.</p>
+  <ul>
+    <li>Faces it has learned are saved in <code>face/known_faces/</code> and the people
+      memory in <code>face/people/</code>. A visitor can ask it to forget them.</li>
+    <li>Voices are recognised in memory only and forgotten when it stops, unless
+      <code>persist_named</code> is turned on in <code>mcpclient_speech/config.toml</code>.</li>
+  </ul>
+</div>
+</main>
+
+<footer><div>CandyTron 4000 is made at RISE Research Institutes of Sweden.
+  Code: <a href="https://github.com/joakimeriksson/mcp-agents">mcp-agents</a>.</div></footer>
+</body>
+</html>

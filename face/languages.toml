@@ -2,12 +2,17 @@
 #
 # Each [languages.<code>] section defines a supported language:
 #   tts_model  — Piper voice model name (downloaded automatically)
+#   tts_server — optional: OpenAI-compatible /v1/audio/speech URL; when set,
+#                TTS goes over HTTP (kokoro-voice-server) with tts_voice as
+#                the voice name, and tts_model becomes the offline fallback
+#   tts_voices — optional list of alternative server voices (live selectable)
 #   greetings  — Plain greetings ({name} is replaced)
 #   goodbyes   — Farewell phrases ({name} is replaced)
 #   ask_name   — Prompts for asking an unknown person's name
 #
 # Interview greetings live under [languages.<code>.interview.<topic>].
-# Supported topics: favourite_colour, hobby, favourite_food, favourite_music
+# Topics: the keys under [languages.en.interview]. A service adds its own
+# (ServicePolicy.interview_topics) -- e.g. CandyTron asks about favourite candy.
 #
 # The default language (used when none is detected) is set below.
 
@@ -16,7 +21,11 @@ default = "en"
 # ── English ──────────────────────────────────────────────────────────
 
 [languages.en]
-tts_model = "en_US-lessac-medium"
+tts_model = "en_US-lessac-medium"    # Piper fallback if the server is down
+tts_server = "http://127.0.0.1:8880/v1/audio/speech"
+tts_voice = "Klara"     # one persona in every language: Klara's VoxCPM2 clone (laughs/whispers work too)
+tts_engine = "voxcpm2"  # needs the voice server's --vox-voice Klara=...; without it the server uses its own voice
+# was: tts_voice = "af_heart" (Kokoro, faster, but no expressive styles)
 
 greetings = [
     "Hello, {name}!",
@@ -38,17 +47,7 @@ ask_name = [
     "Hey! What's your name?",
 ]
 
-[languages.en.pronunciations]
-Niclas = "Nick-lass"
-Joakim = "Yo-ah-kim"
-Anders = "Ahn-ders"
-
 [languages.en.interview]
-favourite_candy = [
-    "Hi {name}! What's your favourite candy?",
-    "Hey {name}, got a favourite sweet?",
-    "Hello {name}! Any candy you can't resist?",
-]
 favourite_coffee = [
     "Hi {name}! How do you like your coffee?",
     "Hey {name}, what's your go-to coffee order?",
@@ -78,7 +77,17 @@ favourite_music = [
 # ── Swedish ──────────────────────────────────────────────────────────
 
 [languages.sv]
-tts_model = "sv_SE-lisa-medium"
+tts_model = "sv_SE-lisa-medium"    # Piper fallback if the server is down
+# Swedish Kokoro voices via kokoro-voice-server (start it on :8880).
+tts_server = "http://127.0.0.1:8880/v1/audio/speech"
+tts_voice = "Klara"
+# Selectable live in the clients (mcpclient_speech: press 'v')
+tts_voices = ["Greta", "Alice", "Ebba", "Elsa", "Anton", "Björn", "Lars", "Nils", "Oskar", "Klara", "Viktor"]
+tts_speed = 1.3      # speech rate: <1 slower, >1 faster (0.5-2.0)
+# Experiment: speak through VoxCPM2 (the server's --vox-voice voices, e.g. Klara)
+# instead of Kokoro: livelier, can laugh and whisper; ~0.6 s a sentence on an
+# M5 Max vs ~0.3 s. Voices without a VoxCPM2 reference stay on Kokoro.
+tts_engine = "voxcpm2"
 
 greetings = [
     "Hej {name}!",
@@ -100,21 +109,7 @@ ask_name = [
     "Hej! Vad ska jag kalla dig?",
 ]
 
-[languages.sv.pronunciations]
-godis = "goo-this"
-favoritgodis = "favoritgoo-this"
-Niclas = "Niklas"
-Riesen = "Risen"
-robot = "robått"
-robotarm = "robått-arm"
-"päron" = "pähron"
-
 [languages.sv.interview]
-favourite_candy = [
-    "Hej {name}! Vilket är ditt favoritgodis?",
-    "Hejsan {name}, har du något favoritgodis?",
-    "Hej {name}! Vad är du för sorts godismänniska?",
-]
 favourite_coffee = [
     "Hej {name}! Hur tar du ditt kaffe?",
     "Hejsan {name}, vad är ditt favoritkaffe?",
@@ -144,7 +139,11 @@ favourite_music = [
 # ── French ───────────────────────────────────────────────────────────
 
 [languages.fr]
-tts_model = "fr_FR-siwis-medium"
+tts_model = "fr_FR-siwis-medium"    # Piper fallback if the server is down
+tts_server = "http://127.0.0.1:8880/v1/audio/speech"
+tts_voice = "Klara"     # one persona in every language: Klara's VoxCPM2 clone (laughs/whispers work too)
+tts_engine = "voxcpm2"  # needs the voice server's --vox-voice Klara=...; without it the server uses its own voice
+# was: tts_voice = "ff_siwis" (Kokoro, faster, but no expressive styles)
 
 greetings = [
     "Bonjour {name} !",
@@ -165,11 +164,6 @@ ask_name = [
     "Salut, je ne crois pas qu'on se connaît — comment tu t'appelles ?",
     "Hey ! Quel est ton prénom ?",
 ]
-
-[languages.fr.pronunciations]
-Niclas = "Nick-lasse"
-Joakim = "Yo-akim"
-Anders = "Ann-dèrss"
 
 [languages.fr.interview]
 favourite_colour = [
@@ -196,7 +190,11 @@ favourite_music = [
 # ── Spanish ──────────────────────────────────────────────────────────
 
 [languages.es]
-tts_model = "es_ES-davefx-medium"
+tts_model = "es_ES-davefx-medium"    # Piper fallback if the server is down
+tts_server = "http://127.0.0.1:8880/v1/audio/speech"
+tts_voice = "Klara"     # one persona in every language: Klara's VoxCPM2 clone (laughs/whispers work too)
+tts_engine = "voxcpm2"  # needs the voice server's --vox-voice Klara=...; without it the server uses its own voice
+# was: tts_voice = "ef_dora" (Kokoro, faster, but no expressive styles)
 
 greetings = [
     "¡Hola {name}!",
@@ -217,11 +215,6 @@ ask_name = [
     "¡Hola, no creo que nos conozcamos! ¿Cómo te llamas?",
     "¡Hey! ¿Cuál es tu nombre?",
 ]
-
-[languages.es.pronunciations]
-Niclas = "Nick-las"
-Joakim = "Yo-akim"
-Anders = "An-ders"
 
 [languages.es.interview]
 favourite_colour = [
@@ -248,7 +241,10 @@ favourite_music = [
 # ── German ───────────────────────────────────────────────────────────
 
 [languages.de]
-tts_model = "de_DE-thorsten-medium"
+tts_model = "de_DE-thorsten-medium"    # Piper fallback if the server is down
+tts_server = "http://127.0.0.1:8880/v1/audio/speech"   # Kokoro has no German; Klara's VoxCPM2 clone speaks it
+tts_voice = "Klara"     # one persona in every language: Klara's VoxCPM2 clone (laughs/whispers work too)
+tts_engine = "voxcpm2"  # needs the voice server's --vox-voice Klara=...; without it the server uses its own voice
 
 greetings = [
     "Hallo {name}!",
@@ -300,7 +296,11 @@ favourite_music = [
 # ── Italian ─────────────────────────────────────────────────────────
 
 [languages.it]
-tts_model = "it_IT-paola-medium"
+tts_model = "it_IT-paola-medium"    # Piper fallback if the server is down
+tts_server = "http://127.0.0.1:8880/v1/audio/speech"
+tts_voice = "Klara"     # one persona in every language: Klara's VoxCPM2 clone (laughs/whispers work too)
+tts_engine = "voxcpm2"  # needs the voice server's --vox-voice Klara=...; without it the server uses its own voice
+# was: tts_voice = "if_sara" (Kokoro, faster, but no expressive styles)
 
 greetings = [
     "Ciao {name}!",
@@ -321,11 +321,6 @@ ask_name = [
     "Ehi, non credo che ci siamo già incontrati — come ti chiami?",
     "Ciao! Qual è il tuo nome?",
 ]
-
-[languages.it.pronunciations]
-Niclas = "Nick-lass"
-Joakim = "Yo-akim"
-Anders = "An-ders"
 
 [languages.it.interview]
 favourite_colour = [

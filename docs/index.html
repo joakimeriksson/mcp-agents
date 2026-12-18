@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CandyTron 4000</title>
+<meta name="description" content="A talking robot arm that hands out candy. How to start it, run it with or without the robot, and teach it new candy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">CandyTron 4000</a>
+    <nav aria-label="Pages">
+      <a href="index.html" aria-current="page">Start</a>
+      <a href="run.html">Running it</a>
+      <a href="yolo.html">Teach it a new candy</a>
+      <a href="inside.html">How it works</a>
+      <a href="https://github.com/joakimeriksson/mcp-agents">Code</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>CandyTron<span>4000</span></h1>
+      <p>A robot arm that hands out candy. You talk to it, it recognises you,
+        looks at the table and picks the candy you ask for. Everything runs on one Mac:
+        no cloud, no GPU server.</p>
+    </div>
+    <figure>
+      <img src="img/sim-table.jpg" width="1024" height="960"
+           alt="The candy board seen from above: white paper with twelve rounded boxes A1 to D3 on a blue table, candy in most boxes, the blue Ned2 arm at the top and an orange hand-out spot O0 to the right.">
+      <figcaption>The table as the camera sees it. This one is the simulator, so you can try it without the robot.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<main>
+  <div class="prose">
+    <h2 id="start">Start it</h2>
+    <p>You need a Mac with Apple silicon and about 25 GB of free disk. In Terminal:</p>
+<pre><code>git clone https://github.com/joakimeriksson/mcp-agents.git
+cd mcp-agents
+./CandyTron.command</code></pre>
+    <p>That is the only command you need. Later you can double-click
+      <code>CandyTron.command</code> in Finder instead.</p>
+
+    <ol class="steps">
+      <li><p><strong>It checks what is missing and installs it.</strong> Every part gets a line:
+        OK, MISSING (with the fix) or NOTE (optional). The first time it downloads about
+        13 GB of models, so get a coffee.</p></li>
+      <li><p><strong>The control panel opens</strong> in the browser at
+        <a href="http://127.0.0.1:8090">127.0.0.1:8090</a>. No robot connected? Tick
+        <em>sim robot</em> and pick <em>Simulated table</em> as the table camera.</p></li>
+      <li><p><strong>Press Start</strong> and wait until it says READY. Then say hello and
+        ask for a candy, in Swedish or English (German, French and Spanish work too).</p></li>
+      <li><p><strong>Close the Terminal window to stop.</strong> Stop in the panel only pauses:
+        the panel stays open so you can change settings and start again.</p></li>
+    </ol>
+
+    <h2 id="tables">With or without the robot</h2>
+  </div>
+  <div class="choices">
+    <div class="choice">
+      <h3>Simulated table</h3>
+      <p>A drawn board with photos of real candy and a drawn Ned2 arm. The real
+        candy-recognition model looks at it, and the arm really moves the candy around.
+        Good for trying it out, for demos without hardware, and for testing changes.</p>
+    </div>
+    <div class="choice">
+      <h3>The real robot</h3>
+      <p>A Niryo Ned2 on an Ethernet cable, a camera looking down at the candy board, a
+        second camera for the people and a microphone. The panel finds the robot and shows a
+        picture from every camera, so you can pick by picture.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <p>Details for both, and what to do when something goes wrong, are in
+      <a href="run.html">Running it</a>.</p>
+
+    <h2 id="next">Where to go next</h2>
+  </div>
+  <ul class="next">
+    <li><a href="run.html">Running it</a>
+      <p>The control panel, connecting the robot and cameras, stopping, and fixing the usual problems.</p></li>
+    <li><a href="yolo.html">Teach it a new candy</a>
+      <p>Take photos with the table camera, label them, train the model and put it in the robot.</p></li>
+    <li><a href="inside.html">How it works</a>
+      <p>The parts, the models, which ports they use, and what stays on the Mac.</p></li>
+  </ul>
+</main>
+
+<footer><div>CandyTron 4000 is made at RISE Research Institutes of Sweden.
+  Code: <a href="https://github.com/joakimeriksson/mcp-agents">mcp-agents</a>.
+  Candy photos and model: <a href="https://github.com/joakimeriksson/candy-dataset">candy-dataset</a> (CC BY 4.0).</div></footer>
+</body>
+</html>

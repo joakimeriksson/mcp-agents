@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach CandyTron a candy</title>
+<meta name="description" content="How to add a new candy to CandyTron's YOLO model: take photos with the table camera, label them, train, and put the new model in the robot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">CandyTron 4000</a>
+    <nav aria-label="Pages">
+      <a href="index.html">Start</a>
+      <a href="run.html">Running it</a>
+      <a href="yolo.html" aria-current="page">Teach it a new candy</a>
+      <a href="inside.html">How it works</a>
+      <a href="https://github.com/joakimeriksson/mcp-agents">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="prose">
+  <h1 class="page-title">Teach it a new candy</h1>
+  <p class="lead">CandyTron finds candy with a YOLO model: it draws a box around each
+    candy in the camera picture and names it. To add a candy, you show the model photos
+    with boxes drawn and named, and train it again. The same steps make it better at a
+    candy it keeps getting wrong.</p>
+
+  <figure class="shot">
+    <img src="img/yolo-boxes.jpg" width="1000" height="562"
+         alt="Thirteen kinds of candy on a white table, each with a coloured box and a name such as Plopp 0.78, Geisha 0.81 and Marianne 0.77.">
+    <figcaption>What the model sees: a box, a name and how sure it is (0 to 1).
+      Training photos look like this, with the boxes drawn by hand.</figcaption>
+  </figure>
+
+  <h2 id="dataset">Where the photos and models are</h2>
+  <p>The training photos, their boxes and the trained models are in their own repository,
+    <a href="https://github.com/joakimeriksson/candy-dataset">candy-dataset</a>. The
+    installer clones it next to this one, to <code>../candy-yolo11-dataset</code>:</p>
+<pre><code>candy-yolo11-dataset/
+  raw/images/    <span class="c"># every labelled photo</span>
+  raw/labels/    <span class="c"># one .txt per photo: a line per box</span>
+  data.yaml      <span class="c"># the candy names, in class-number order</span>
+  models/        <span class="c"># trained models; CandyTron uses candytron-yolo11m-17cls.pt</span></code></pre>
+  <p>CandyTron itself runs a copy of the model, <code>candytron_mcp/models/best-m.pt</code>.</p>
+
+  <div class="warn">
+    <p><strong>Know this before you train.</strong> The model the robot runs today was trained
+      on a larger, internal set of photos with 17 classes, including <em>DelizeMint</em>.
+      The public dataset has 13 classes. A model trained from the public dataset does not
+      know DelizeMint unless you add photos of it too. The other three extra classes are
+      older names for candies that are in the 13, so nothing else is lost.</p>
+  </div>
+
+  <h2 id="steps">The steps</h2>
+  <p>Plan for an hour or two: about 40 photos, checking the boxes, and 15 minutes of training.</p>
+
+  <ol class="steps">
+    <li>
+      <h3>Pick a name</h3>
+      <p>One word, no spaces, for example <code>Kexchoklad</code>. This name is used
+        in the labels, in the model and in what the robot says, so keep it.</p>
+    </li>
+
+    <li>
+      <h3>Take photos with the table camera</h3>
+      <p>Close CandyTron first; only one program can use a camera. Then:</p>
+<pre><code>cd mcp-agents/candytron_mcp
+uv run python yolo_capture.py                <span class="c"># the panel's table camera</span>
+uv run python yolo_capture.py --camera brio  <span class="c"># or a camera by name</span></code></pre>
+      <p>A window shows the camera with what the current model sees. Move the candy around,
+        take your hand away, and wait a second: when the picture is still and has changed,
+        a photo is saved. Space saves one anyway; <kbd>q</kbd> quits. The photos go to
+        <code>candytron_mcp/captures/&lt;date-time&gt;/</code>.</p>
+      <p>Aim for about 40 photos:</p>
+      <ul>
+        <li>about 10 with <strong>only the new candy</strong>: several pieces, in different
+          places, turned different ways, front and back;</li>
+        <li>about 20 with the new candy <strong>mixed with the others</strong>, some touching;</li>
+        <li>a few in the board's boxes and a few outside them, and a few in different light.</li>
+      </ul>
+      <p>Use the real board and the real table camera. The model learns what that camera
+        sees, so photos from a phone help much less.</p>
+    </li>
+
+    <li>
+      <h3>Turn the photos into labels</h3>
+<pre><code>uv run python yolo_labels.py captures/20261218-101500 --add Kexchoklad</code></pre>
+      <p>This writes <code>captures/&lt;date-time&gt;/yolo/</code> with
+        <code>images/</code>, <code>labels/</code> and <code>classes.txt</code>. Every candy
+        the current model found with confidence 0.4 or more already has its box and name.
+        The new candy has no boxes yet: the model has never seen it.</p>
+    </li>
+
+    <li>
+      <h3>Check every photo and draw the missing boxes</h3>
+      <p>This is the step that decides how good the model gets. Every candy in every photo
+        needs a tight box with the right name, and a wrong name is worse than a missing box.</p>
+      <p><strong>With Claude Code:</strong> open Claude Code in <code>mcp-agents</code> and
+        ask it to check and complete the labels in the captures folder, saying the name of the
+        new candy. It looks at each photo, fixes wrong names, and adds the missing boxes.
+        Look through its result before training.</p>
+      <p><strong>With <a href="https://labelstud.io/">Label Studio</a></strong>, by hand, with
+        the model's boxes already filled in:</p>
+<pre><code>uvx --from label-studio-converter label-studio-converter import yolo \
+    -i captures/20261218-101500/yolo -o captures/20261218-101500/yolo/tasks.json \
+    --image-root-url "/data/local-files/?d=20261218-101500/yolo/images"
+LABEL_STUDIO_LOCAL_FILES_SERVING_ENABLED=true \
+LABEL_STUDIO_LOCAL_FILES_DOCUMENT_ROOT="$PWD/captures" uvx label-studio start</code></pre>
+      <p>In Label Studio: create a project, use the labelling setup the converter wrote next
+        to <code>tasks.json</code>, add <em>Local files</em> storage pointing at the
+        <code>yolo/images</code> folder, import <code>tasks.json</code>, fix the boxes, and
+        export as <strong>YOLO</strong>.</p>
+      <div class="note"><p>The class numbers in the labels must follow the order of the names in
+        <code>data.yaml</code>, with the new candy last. After a Label Studio export, check that
+        its <code>classes.txt</code> has the same order.</p></div>
+    </li>
+
+    <li>
+      <h3>Add them to the dataset</h3>
+<pre><code>cd ../../candy-yolo11-dataset
+cp ../mcp-agents/candytron_mcp/captures/20261218-101500/yolo/images/* raw/images/
+cp ../mcp-agents/candytron_mcp/captures/20261218-101500/yolo/labels/* raw/labels/</code></pre>
+      <p>Add the new name <strong>at the end</strong> of <code>names</code> in
+        <code>data.yaml</code> and raise <code>nc</code> by one. Adding it anywhere else
+        renumbers the candies after it and breaks every existing label.</p>
+    </li>
+
+    <li>
+      <h3>Train</h3>
+<pre><code>uv run python train_val_split.py --datapath raw --train_pct 0.8
+uv run yolo detect train data=data.yaml model=yolo11m.pt epochs=100 imgsz=640 degrees=180 device=mps</code></pre>
+      <p>About 15 minutes on an M-series Mac. The result is
+        <code>runs/detect/train/weights/best.pt</code> (the folder number goes up each run).
+        At the end it prints precision and recall for every candy: the new one should be
+        close to the others.</p>
+    </li>
+
+    <li>
+      <h3>Compare it with the old model</h3>
+<pre><code>uv run python compare_models.py models/candy-yolo11m.pt runs/detect/train/weights/best.pt --device mps</code></pre>
+      <p>Both use the same class numbers, so this is a fair test on the same photos. Do not
+        compare against <code>candytron-yolo11m-17cls.pt</code> this way: its class numbers are
+        shifted by one and the numbers would be meaningless.</p>
+    </li>
+
+    <li>
+      <h3>Put it in the robot</h3>
+<pre><code>cd ../mcp-agents/candytron_mcp
+mv models/best-m.pt models/best-m-before.pt       <span class="c"># keep the old one</span>
+cp ../../candy-yolo11-dataset/runs/detect/train/weights/best.pt models/best-m.pt</code></pre>
+      <p>Then tell CandyTron what the candy is, in
+        <code>candytron_mcp/transtable.py</code>. A candy that is not in this table is
+        <strong>left out of what the robot is told</strong>, so it will never offer it:</p>
+<pre><code>"Kexchoklad": { 'en': ("Kex chocolate", "yellow wrapper, wafer with chocolate"),
+                'sv': ("Kexchoklad", "gul förpackning, rån med choklad"),
+                'de': ("Waffelschokolade", "gelbe Verpackung, Waffel mit Schokolade"),
+                'fr': ("Gaufrette au chocolat", "emballage jaune, gaufrette au chocolat"),
+                'es': ("Barquillo de chocolate", "envoltorio amarillo, barquillo con chocolate")},</code></pre>
+      <p>The second text is how the robot describes the candy, so say what a visitor
+        sees: colour, shape, taste.</p>
+    </li>
+
+    <li>
+      <h3>Add it to the simulator (optional)</h3>
+      <p>Add the name to <code>DATASET_NAMES</code> in <code>candytron_mcp/sim_table.py</code>
+        (at the end, as in <code>data.yaml</code>), then cut candy pictures out of the photos:</p>
+<pre><code>uv run sim_table.py build-assets
+uv run pytest test_sim_table.py</code></pre>
+    </li>
+
+    <li>
+      <h3>Test it on the real table</h3>
+      <p>Start CandyTron, put the new candy on the board, and ask for it. The table camera
+        window shows the boxes. If it misses or mixes up a candy, take more photos of exactly
+        that situation and go round again: mistakes show what to photograph next.</p>
+    </li>
+  </ol>
+
+  <h2 id="share">Sharing the new model</h2>
+  <p>To give everyone the new model, add the photos, labels, <code>data.yaml</code> and the
+    model file to <code>candy-dataset/models/</code> with a new name, and change the file
+    name in <code>scripts/setup.sh</code> (and <code>CandyTron.command</code>), which copy
+    it into place on a new Mac.</p>
+
+  <h2 id="weak">Making a known candy better</h2>
+  <p>The model is weakest at white, silver and striped wrappers on white paper: Nutcreme,
+    FazerMint and Marianne. Use the same steps without <code>--add</code>: photograph the
+    candy it gets wrong, fix the boxes, train, compare. The simulator can also count its
+    mistakes on hundreds of drawn tables:</p>
+<pre><code>uv run sim_table.py collect -n 200   <span class="c"># saves the tables it got wrong, with the right labels</span></code></pre>
+</div>
+</main>
+
+<footer><div>CandyTron 4000 is made at RISE Research Institutes of Sweden.
+  Photos and models: <a href="https://github.com/joakimeriksson/candy-dataset">candy-dataset</a> (CC BY 4.0).</div></footer>
+</body>
+</html>

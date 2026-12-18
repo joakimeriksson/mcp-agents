@@ -5,9 +5,9 @@
 #   3. mcpclient_speech_face (the CandyTron eye + face/speech client)
 #
 # Usage:
-#   ./start-candytron.sh --sim                         # simulated robot + camera
-#   ./start-candytron.sh --robot-ip 10.10.10.10        # real robot
-#   ./start-candytron.sh --robot-ip 10.10.10.10 --robot-camera 1 --camera 0
+#   scripts/start-candytron.sh --sim                         # simulated robot + camera
+#   scripts/start-candytron.sh --robot-ip 10.10.10.10        # real robot
+#   scripts/start-candytron.sh --robot-ip 10.10.10.10 --robot-camera 1 --camera 0
 #
 # Options (everything else is passed through to the client, e.g. --camera N,
 # --mic N, --llm-model, --debug-audio):
@@ -21,13 +21,13 @@
 #   --face-agent            use face/agent.py (person memory, direct-audio capable)
 #                           instead of mcpclient_speech_face as the client
 #
-# Run ./setup.sh once first. Ctrl-C stops everything this script started
+# Run scripts/setup.sh once first. Ctrl-C stops everything this script started
 # (a voice server that was already running is left alone).
 # CANDYTRON_KEEP_VOICE_SERVER=1 (set by launch-candytron.sh) starts the voice
 # server detached so it survives a restart of the rest of the stack.
 
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VOICE_DIR="${KOKORO_VOICE_SERVER_DIR:-$ROOT/../kokoro-voice-server}"
 VOICE_PORT="${VOICE_PORT:-8880}"
 VOICE_LANGS="${VOICE_LANGS:-sv,en,de,fr,es,it}"
@@ -134,13 +134,13 @@ if [[ $START_VOICE -eq 1 ]]; then
             echo "[candytron] continuing with Piper voices only" >&2
         }
     else
-        echo "[candytron] kokoro-voice-server not set up at $VOICE_DIR (run ./setup.sh) — Piper voices only" >&2
+        echo "[candytron] kokoro-voice-server not set up at $VOICE_DIR (run scripts/setup.sh) — Piper voices only" >&2
     fi
 fi
 
 # ---------- 2. candytron_mcp ----------
 if nc -z 127.0.0.1 "$PORT" 2>/dev/null; then
-    echo "[candytron] something already listens on :$PORT — stop it first (./stop-demo.sh)" >&2
+    echo "[candytron] something already listens on :$PORT — stop it first (scripts/stop-demo.sh)" >&2
     exit 1
 fi
 echo "[candytron] starting candytron_mcp on :$PORT ${SERVER_ARGS[*]:-(real robot + camera)}"

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """CandyTron 4000 launcher: pick cameras/mic/robot, then start and watch the stack.
 
-    ./launch-candytron.sh            (from the repo root)
+    scripts/launch-candytron.sh            (from the repo root)
 
 Cameras are chosen by their LIVE PICTURE (OpenCV index 0..5), never by name:
 on this Mac AVFoundation names/indices are unreliable and an idle iPhone
 Continuity camera delivers black frames. Microphones are remembered by name
 (sounddevice indices move when devices are plugged in).
 
-Start runs ../start-candytron.sh in its own process group, streams its output
+Start runs .scripts/start-candytron.sh in its own process group, streams its output
 into the log pane and turns the known lines into a status checklist.
 Stop (or closing the window) sends SIGINT to the group, then SIGTERM, then
 SIGKILL. The launcher never talks to the robot beyond a TCP probe of :9090.
@@ -49,7 +49,7 @@ import prompts  # noqa: E402  face/prompts.py: the editable prompt texts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-START_SCRIPT = os.path.join(ROOT, "start-candytron.sh")
+START_SCRIPT = os.path.join(ROOT, "scripts", "start-candytron.sh")
 CLIENT_SCRIPT = os.path.join(HERE, "mcpclient_speech_face.py")
 CANDYTRON_DIR = os.path.join(ROOT, "candytron_mcp")
 CONFIG_PATH = os.path.expanduser("~/.config/candytron/launcher.json")
@@ -1420,9 +1420,9 @@ class Launcher:
             st("mcp", "failed", "exited — see log (robot/camera problem?)")
             self.set_banner("candytron_mcp exited before it was ready — see the log", "bad")
         elif has("something already listens on :7999"):
-            st("mcp", "failed", ":7999 busy — run ./stop-demo.sh")
+            st("mcp", "failed", ":7999 busy — run scripts/stop-demo.sh")
             self.set_banner("Port 7999 is already in use — an old stack is still running "
-                            "(./stop-demo.sh)", "bad")
+                            "(scripts/stop-demo.sh)", "bad")
         # Client
         client_steps = [("starting mcpclient_speech_face", "starting"),
                         ("starting face agent", "starting (face agent)"),

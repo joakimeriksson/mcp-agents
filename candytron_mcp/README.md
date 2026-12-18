@@ -33,7 +33,7 @@ uv run candytron_mcp.py --log-scenes-dir ./scene-log
 
 ## Simulated table (no robot, no camera)
 
-With `--simulate-robot --simulate-camera` (what `./start-candytron.sh --sim`
+With `--simulate-robot --simulate-camera` (what `scripts/start-candytron.sh --sim`
 and `./start-simulated.sh` pass) the server runs `sim_table.py`: a drawn,
 top-down candy table that acts as both the table camera and the arm.
 

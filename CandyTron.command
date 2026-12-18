@@ -3,7 +3,7 @@
 #
 #   1. It checks that everything is installed and downloaded, and says what is
 #      missing and how to get it. If something needed is missing it offers to
-#      run ./setup.sh.
+#      run scripts/setup.sh.
 #   2. It opens the control panel in the browser: http://127.0.0.1:8090
 #      Pick "simulated" or the real robot and cameras there, press Start.
 #   3. To stop everything: close this window (Stop in the panel only pauses).
@@ -40,7 +40,7 @@ check() {
     echo "${B}CandyTron 4000 -- checking what is installed${N}"
     echo; echo "${B}Basics${N}"
     if have uv; then ok "uv $(uv --version 2>/dev/null | awk '{print $2}')"
-    else miss "uv (runs all the Python parts)" "brew install uv   (or ./setup.sh)"; core_missing=1; fi
+    else miss "uv (runs all the Python parts)" "brew install uv   (or scripts/setup.sh)"; core_missing=1; fi
     if have ollama; then
         if curl -sf -m 3 http://localhost:11434/api/tags >/dev/null; then
             if curl -sf -m 3 http://localhost:11434/api/tags | grep -q "\"name\":\"$OLLAMA_MODEL\""; then
@@ -65,7 +65,7 @@ check() {
     echo; echo "${B}Python environments${N}"
     for d in candytron_mcp mcpclient_speech face; do
         if [[ -x "$ROOT/$d/.venv/bin/python" ]]; then ok "$d"
-        else miss "$d (Python packages not installed)" "./setup.sh   (or: cd $d && uv sync)"; core_missing=1; fi
+        else miss "$d (Python packages not installed)" "scripts/setup.sh   (or: cd $d && uv sync)"; core_missing=1; fi
     done
 
     echo; echo "${B}Models${N}"
@@ -79,7 +79,7 @@ check() {
         ok "Face recognition model (InsightFace buffalo_l)"
     else
         miss "Face recognition model (InsightFace buffalo_l, ~300 MB)" \
-             "./setup.sh downloads it (or it downloads on the first start, which then takes long)"
+             "scripts/setup.sh downloads it (or it downloads on the first start, which then takes long)"
         core_missing=1
     fi
     # The panel's choice (default whisper) wins over config.toml.
@@ -105,7 +105,7 @@ check() {
                  "mkdir -p candytron_mcp/models && cp \"$YOLO_SRC\" \"$YOLO\""
         else
             miss "Candy recognition (YOLO) -- needed for the real table camera (the simulator then skips YOLO)" \
-                 "git clone $YOLO_REPO ../candy-yolo11-dataset && ./setup.sh   (copies models/candytron-yolo11m-17cls.pt)"
+                 "git clone $YOLO_REPO ../candy-yolo11-dataset && scripts/setup.sh   (copies models/candytron-yolo11m-17cls.pt)"
         fi
     fi
 
@@ -130,14 +130,14 @@ check() {
         [[ -d "$EXTRA_VOICES" ]] || note "  Extra Swedish voice pack not found ($EXTRA_VOICES)" "optional; from the swedish-kokoro checkout"
     else
         note "kokoro-voice-server not installed at $VOICE_DIR -- the robot speaks with Piper instead" \
-             "./setup.sh  (clones github.com/joakimeriksson/kokoro-voice-server next to this repo)"
+             "scripts/setup.sh  (clones github.com/joakimeriksson/kokoro-voice-server next to this repo)"
         voice_missing=1
     fi
 
     echo
     echo "${B}Summary${N}"
     if (( core_missing )); then
-        echo "  ${R}Not ready${N}: fix the MISSING lines above (./setup.sh fixes most of them)."
+        echo "  ${R}Not ready${N}: fix the MISSING lines above (scripts/setup.sh fixes most of them)."
     else
         echo "  ${G}Simulated demo: ready${N}"
         if (( real_missing )); then echo "  ${R}Real robot + table camera: needs the YOLO model${N} (see above)"
@@ -165,9 +165,9 @@ check
 if (( core_missing )); then
     echo
     ans=y
-    [[ -t 0 ]] && read -r -p "Run ./setup.sh now to install what is missing? It can take a while. [Y/n] " ans
+    [[ -t 0 ]] && read -r -p "Run scripts/setup.sh now to install what is missing? It can take a while. [Y/n] " ans
     if [[ "${ans:-y}" =~ ^[Yy]?$ ]]; then
-        ./setup.sh || { echo; echo "${R}Setup failed${N} -- see the messages above."; pause; exit 1; }
+        scripts/setup.sh || { echo; echo "${R}Setup failed${N} -- see the messages above."; pause; exit 1; }
         echo; check
     fi
     if (( core_missing )); then
@@ -182,7 +182,7 @@ echo "  1. Choose simulated or real robot, the cameras and the microphone"
 echo "  2. Press Start, wait for READY, say hello!"
 echo "  Close this window to stop everything."
 echo
-./launch-candytron.sh "$@"
+scripts/launch-candytron.sh "$@"
 status=$?
 if (( status != 0 )); then
     echo

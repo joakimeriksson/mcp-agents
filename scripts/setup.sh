@@ -10,7 +10,7 @@
 # Then: double-click CandyTron.command (it checks everything, then starts).
 
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VOICE_DIR="${KOKORO_VOICE_SERVER_DIR:-$ROOT/../kokoro-voice-server}"
 OLLAMA_MODEL="${OLLAMA_MODEL:-gemma4:latest}"
 
@@ -92,7 +92,7 @@ else
 MISSING: candytron_mcp/models/best-m.pt (the YOLO candy model; not in this repo).
 It is models/candytron-yolo11m-17cls.pt in github.com/joakimeriksson/candy-dataset;
 clone that next to this repo, or set CANDY_YOLO_WEIGHTS=/path/to/the.pt, and run
-./setup.sh again. Only the real table camera needs it; the simulator works without.
+scripts/setup.sh again. Only the real table camera needs it; the simulator works without.
 MSG
     fi
 fi

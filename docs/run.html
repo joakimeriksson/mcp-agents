@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running CandyTron</title>
+<meta name="description" content="The CandyTron control panel, the simulated and the real robot, stopping, and fixing the usual problems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="index.html">CandyTron 4000</a>
+    <nav aria-label="Pages">
+      <a href="index.html">Start</a>
+      <a href="run.html" aria-current="page">Running it</a>
+      <a href="yolo.html">Teach it a new candy</a>
+      <a href="inside.html">How it works</a>
+      <a href="https://github.com/joakimeriksson/mcp-agents">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="prose">
+  <h1 class="page-title">Running it</h1>
+  <p class="lead">Everything starts from one file, <code>CandyTron.command</code>, and is
+    controlled from one web page, the control panel.</p>
+
+  <h2 id="check">What the start file does</h2>
+  <p>Double-click <code>CandyTron.command</code> in Finder, or run
+    <code>./CandyTron.command</code> in Terminal. It first lists every part with one of three words:</p>
+  <ul>
+    <li><strong>OK</strong>: installed and downloaded.</li>
+    <li><strong>MISSING</strong>: needed. The line below it says how to get it.</li>
+    <li><strong>NOTE</strong>: optional, for example the nicer Swedish voices. It works without.</li>
+  </ul>
+  <p>If something needed is missing, it asks to run the installer
+    (<code>scripts/setup.sh</code>), checks again, and then opens the control panel. If the
+    panel is already running, it just opens it again in the browser.</p>
+<pre><code>./CandyTron.command           <span class="c"># check, install what is missing, start</span>
+./CandyTron.command --check   <span class="c"># only check</span>
+./CandyTron.command --sim     <span class="c"># start with the simulator already chosen</span></code></pre>
+
+  <h2 id="panel">The control panel</h2>
+  <p>The panel is at <a href="http://127.0.0.1:8090">127.0.0.1:8090</a>. It remembers your
+    choices for next time. From the top:</p>
+  <ul>
+    <li><strong>Start and Stop.</strong> Start brings up everything in order and shows each
+      step under <em>Startup</em>. When it says READY, you can talk to it.</li>
+    <li><strong>Live monitoring</strong> keeps checking the language model, the voices, the
+      robot server, the robot and the cameras while it runs.</li>
+    <li><strong>Settings</strong>: robot address, table camera, people camera, microphone,
+      and the voice options. Settings can only be changed while it is stopped.</li>
+    <li><strong>Cameras</strong> shows a picture from every camera while stopped. Orange
+      marks the table camera, blue the people camera.</li>
+    <li><strong>Transcript, Log and Prompts</strong> at the bottom: what it heard and said,
+      the technical log, and the texts that tell the robot how to behave (you can edit them).</li>
+  </ul>
+
+  <h2 id="sim">Without the robot: the simulated table</h2>
+  <ol class="steps">
+    <li><p>Tick <strong>sim robot</strong>.</p></li>
+    <li><p>Pick <strong>Simulated table (no camera)</strong> as the table camera. The
+      people camera and the microphone are still real, so it can see and hear you.</p></li>
+    <li><p>Press <strong>Start</strong>. The panel shows the table; the full view, with what
+      is really there next to what the model sees, is at
+      <a href="http://127.0.0.1:7999/sim">127.0.0.1:7999/sim</a>.</p></li>
+  </ol>
+
+  <h2 id="robot">With the real robot</h2>
+  <ol class="steps">
+    <li><h3>Connect the Ned2</h3>
+      <p>Plug the robot's Ethernet cable into the Mac (a USB Ethernet adapter is fine) and
+        switch the robot on. It takes 1–2 minutes to start.</p></li>
+    <li><h3>Find it</h3>
+      <p>Its address on the cable is <code>169.254.200.200</code>. If the panel does not
+        reach it, press <strong>Find</strong> next to <em>Robot IP</em>.</p></li>
+    <li><h3>Pick the cameras by their pictures</h3>
+      <p>Untick <em>sim robot</em>. Choose the camera that looks down at the board as the
+        <em>Table cam</em>, and the one that looks at the visitors as the <em>People cam</em>.
+        <em>Auto-detect cameras</em> can guess them for you.</p></li>
+    <li><h3>Pick the microphone</h3>
+      <p>Use the one closest to the visitors. A room full of people is hard; a directional
+        or headset microphone helps a lot.</p></li>
+    <li><h3>Start</h3>
+      <p>The robot calibrates by looking for the twelve printed boxes on the board, so keep
+        the board in view and do not cover it with your hands.</p></li>
+  </ol>
+
+  <h2 id="stop">Stopping</h2>
+  <p><strong>Stop</strong> in the panel stops the robot, the voices and the listening. The
+    panel stays, and shows the camera pictures again. <strong>Closing the Terminal
+    window</strong> stops everything and lets go of the cameras.</p>
+
+  <h2 id="trouble">When something goes wrong</h2>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The robot is not found</td><td>Is it on and done starting (1–2 minutes)? Is the cable in? Press <em>Find</em> next to <em>Robot IP</em>.</td></tr>
+    <tr><td>A camera says "in use" or is black</td><td>Another program has it: Zoom, Teams, Photo Booth or an old CandyTron. Close that program. An iPhone nearby can also show up as a camera and change the numbering; pick again by picture.</td></tr>
+    <tr><td>It does not hear you</td><td>Pick another microphone (Stop, change it, Start). The Transcript tab shows what it heard.</td></tr>
+    <tr><td>It answers people who are not talking to it</td><td>Use a microphone closer to the visitor and further from the crowd.</td></tr>
+    <tr><td>It picks the wrong candy or says a candy is missing</td><td>The candy model is unsure about that candy. See <a href="yolo.html">Teach it a new candy</a>; the same steps make it better at a candy it already knows.</td></tr>
+    <tr><td>The panel does not open</td><td>Open <a href="http://127.0.0.1:8090">127.0.0.1:8090</a> by hand.</td></tr>
+    <tr><td>Something is stuck</td><td>Close the Terminal window, run <code>scripts/stop-demo.sh</code>, and start again.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="prose">
+  <h2 id="install">What gets installed</h2>
+  <p>All of it stays on the Mac. The installer, <code>scripts/setup.sh</code>, can be run again
+    at any time; it skips what is already there.</p>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Part</th><th>Size</th><th>What it is for</th></tr></thead>
+  <tbody>
+    <tr><td>gemma4 (Ollama)</td><td>~10 GB</td><td>The brain: understands you, decides what to do, and moves the robot.</td></tr>
+    <tr><td>Whisper large-v3-turbo</td><td>~3 GB</td><td>Turns speech into text (the default; gemma4 can also listen directly).</td></tr>
+    <tr><td>InsightFace buffalo_l</td><td>~300 MB</td><td>Recognises faces, so it remembers who you are.</td></tr>
+    <tr><td>Piper voices</td><td>~500 MB</td><td>Speech in every language, when the nicer voices are off.</td></tr>
+    <tr><td>YOLO candy model</td><td>40 MB</td><td>Finds and names the candy on the table. From <a href="https://github.com/joakimeriksson/candy-dataset">candy-dataset</a>.</td></tr>
+    <tr><td>Kokoro voices</td><td>~3 GB</td><td>The Swedish voices (Klara and others), from <a href="https://github.com/joakimeriksson/kokoro-voice-server">kokoro-voice-server</a>. Optional.</td></tr>
+    <tr><td>VoxCPM2</td><td>~6 GB</td><td>The most expressive voices. Optional.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="prose">
+  <h2 id="by-hand">Running the parts by hand</h2>
+  <p>For development. The helper scripts are in <code>scripts/</code>:</p>
+<pre><code>scripts/start-candytron.sh --sim               <span class="c"># everything, simulated, no panel</span>
+scripts/start-candytron.sh --robot-ip 169.254.200.200 --robot-camera brio --camera macbook
+scripts/stop-demo.sh                           <span class="c"># kill leftovers</span></code></pre>
+  <p>Cameras can be given by part of their name (<code>brio</code>, <code>macbook</code>)
+    instead of a number, because the numbers change when an iPhone connects. The
+    <a href="https://github.com/joakimeriksson/mcp-agents#readme">README</a> lists every option.</p>
+</div>
+</main>
+
+<footer><div>CandyTron 4000 is made at RISE Research Institutes of Sweden.
+  Code: <a href="https://github.com/joakimeriksson/mcp-agents">mcp-agents</a>.</div></footer>
+</body>
+</html>

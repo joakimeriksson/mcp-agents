@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """CandyTron 4000 control panel as a web page (replaces the Tk launcher window).
 
-    ./launch-candytron.sh            -> http://127.0.0.1:8090 (opens in the browser)
-    ./launch-candytron.sh --tk       -> the old Tk launcher
+    scripts/launch-candytron.sh            -> http://127.0.0.1:8090 (opens in the browser)
+    scripts/launch-candytron.sh --tk       -> the old Tk launcher
 
 Same job as launcher.py -- pick cameras/mic/robot, start/stop the stack, the
 startup checklist, prompt editing -- plus:

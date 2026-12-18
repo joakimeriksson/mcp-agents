@@ -87,27 +87,72 @@ uv run python yolo_capture.py --camera brio  <span class="c"># or a camera by na
       </ul>
       <p>Use the real board and the real table camera. The model learns what that camera
         sees, so photos from a phone help much less.</p>
+      <p>A photo is only saved when the board has changed, so move something between photos,
+        or press Space. Count about 20 photos per candy: at about 10 the model often misses or
+        mixes up a candy, at 20 it is good enough for the demo, and with 50 or more it also
+        copes with other light.</p>
     </li>
 
     <li>
-      <h3>Turn the photos into labels</h3>
-<pre><code>uv run python yolo_labels.py captures/20261218-101500 --add Kexchoklad</code></pre>
-      <p>This writes <code>captures/&lt;date-time&gt;/yolo/</code> with
-        <code>images/</code>, <code>labels/</code> and <code>classes.txt</code>. Every candy
-        the current model found with confidence 0.4 or more already has its box and name.
-        The new candy has no boxes yet: the model has never seen it.</p>
+      <h3>Let the computer suggest the boxes</h3>
+      <figure class="shot">
+        <img src="img/teach-photo.jpg" width="900" height="837"
+             alt="A photo from the capture script: the candy board seen at an angle from the laptop camera, with Kexchoklad, Twix, Bounty, Japp and other candies on it.">
+        <figcaption>A photo as the capture script saved it.</figcaption>
+      </figure>
+<pre><code>uv run python yolo_suggest.py captures/20261218-104359</code></pre>
+      <p>For every photo it finds the paper, which is whiter and slightly bluer than the table,
+        and then everything on it that has a different colour. Thin things are removed first:
+        the printed boxes, the letters and cables. Where two candies touch, the current
+        model's boxes split them. The result goes into
+        <code>captures/&lt;date-time&gt;/labels.json</code>, one line per candy.</p>
+      <figure class="shot">
+        <img src="img/teach-found.jpg" width="900" height="837"
+             alt="The same photo with the paper outlined in purple and a numbered red box around each of the nine candies.">
+        <figcaption>What it found: the paper (purple) and one box per candy. Boxes 4 and 5
+          overlap because the Twix and Delizie lie close together; that is fine.</figcaption>
+      </figure>
+      <p>It also suggests a name for each box: the candy with the most similar colours in the
+        photos you have already checked. So name the candies in the first two or three photos
+        by hand, check them, and run it again for the rest. In our first round, three checked
+        photos were enough for it to find 87% of the candies in the other 25 photos and name
+        all of them right. The ones it missed were lying against another candy or off the
+        paper. Names it is unsure of get a <code>?</code> in front.</p>
     </li>
 
     <li>
-      <h3>Check every photo and draw the missing boxes</h3>
-      <p>This is the step that decides how good the model gets. Every candy in every photo
-        needs a tight box with the right name, and a wrong name is worse than a missing box.</p>
-      <p><strong>With Claude Code:</strong> open Claude Code in <code>mcp-agents</code> and
-        ask it to check and complete the labels in the captures folder, saying the name of the
-        new candy. It looks at each photo, fixes wrong names, and adds the missing boxes.
-        Look through its result before training.</p>
-      <p><strong>With <a href="https://labelstud.io/">Label Studio</a></strong>, by hand, with
-        the model's boxes already filled in:</p>
+      <h3>Check every photo</h3>
+<pre><code>uv run python yolo_review.py captures/20261218-104359
+open captures/20261218-104359/review/index.html</code></pre>
+      <p>This is the step that decides how good the model gets. The review page shows every
+        name with examples, and every photo with its boxes. Every candy needs a tight box with
+        the right name, and a wrong name is worse than a missing box. Look out for:</p>
+      <ul>
+        <li>two candies lying against each other in one box;</li>
+        <li>candy beside the paper or at the edge of the picture, which the colour test does not
+          look for: it needs a box too, or the model learns that it is not candy;</li>
+        <li>a box on the robot's shadow at the top of the paper.</li>
+      </ul>
+      <p>A pile of spare candy beside the paper is easier to hide than to box: list those photos
+        under <code>"_mask_outside_paper"</code> in <code>labels.json</code>, and everything
+        outside the paper is painted over in the training images.</p>
+      <figure class="shot">
+        <img src="img/teach-labels.jpg" width="900" height="837"
+             alt="A checked photo: every candy has a coloured box and its name, including RiseBlue and Bounty lying against each other as two separate boxes.">
+        <figcaption>Checked. The RISE Blue and the Bounty lay against each other and were split
+          into two boxes by hand.</figcaption>
+      </figure>
+      <p>Fix mistakes in <code>labels.json</code> and run <code>yolo_review.py</code> again.
+        Easiest is to let <strong>Claude Code</strong> do it: open it in <code>mcp-agents</code>,
+        say which captures folder and what is wrong ("photo 0011: the Japp box is too big",
+        "BlueStripe is called MarianneBlue"), and it edits the labels and rebuilds the page.
+        It can also do the first naming and the whole check itself; you then only read the
+        review page.</p>
+      <p>When the page looks right, <code>captures/&lt;date-time&gt;/yolo/</code> holds the
+        photos, the labels and <code>classes.txt</code>, ready for the dataset.</p>
+      <p><strong>Or with <a href="https://labelstud.io/">Label Studio</a></strong>, by hand.
+        <code>yolo_labels.py</code> turns the capture folder into YOLO files with the current
+        model's boxes filled in, and Label Studio can import those:</p>
 <pre><code>uvx --from label-studio-converter label-studio-converter import yolo \
     -i captures/20261218-101500/yolo -o captures/20261218-101500/yolo/tasks.json \
     --image-root-url "/data/local-files/?d=20261218-101500/yolo/images"
@@ -125,11 +170,15 @@ LABEL_STUDIO_LOCAL_FILES_DOCUMENT_ROOT="$PWD/captures" uvx label-studio start</c
     <li>
       <h3>Add them to the dataset</h3>
 <pre><code>cd ../../candy-yolo11-dataset
-cp ../mcp-agents/candytron_mcp/captures/20261218-101500/yolo/images/* raw/images/
-cp ../mcp-agents/candytron_mcp/captures/20261218-101500/yolo/labels/* raw/labels/</code></pre>
-      <p>Add the new name <strong>at the end</strong> of <code>names</code> in
-        <code>data.yaml</code> and raise <code>nc</code> by one. Adding it anywhere else
-        renumbers the candies after it and breaks every existing label.</p>
+cp ../mcp-agents/candytron_mcp/captures/20261218-104359/yolo/images/* raw/images/
+cp ../mcp-agents/candytron_mcp/captures/20261218-104359/yolo/labels/* raw/labels/</code></pre>
+      <p>Add the new names <strong>at the end</strong> of <code>names</code> in
+        <code>data.yaml</code>, in the order <code>yolo_review.py</code> printed, and raise
+        <code>nc</code> to match. Adding them anywhere else renumbers the candies after them
+        and breaks every existing label. If it printed a rename (such as
+        <code>VanillaToffee -&gt; VanillaFudge</code>, two names for Gräddkola), you can
+        keep the old name: the class number is the same, and CandyTron treats both names as
+        the same candy. The first round kept <code>VanillaToffee</code>.</p>
     </li>
 
     <li>
@@ -155,17 +204,34 @@ uv run yolo detect train data=data.yaml model=yolo11m.pt epochs=100 imgsz=640 de
 <pre><code>cd ../mcp-agents/candytron_mcp
 mv models/best-m.pt models/best-m-before.pt       <span class="c"># keep the old one</span>
 cp ../../candy-yolo11-dataset/runs/detect/train/weights/best.pt models/best-m.pt</code></pre>
-      <p>Then tell CandyTron what the candy is, in
-        <code>candytron_mcp/transtable.py</code>. A candy that is not in this table is
-        <strong>left out of what the robot is told</strong>, so it will never offer it:</p>
-<pre><code>"Kexchoklad": { 'en': ("Kex chocolate", "yellow wrapper, wafer with chocolate"),
-                'sv': ("Kexchoklad", "gul förpackning, rån med choklad"),
-                'de': ("Waffelschokolade", "gelbe Verpackung, Waffel mit Schokolade"),
-                'fr': ("Gaufrette au chocolat", "emballage jaune, gaufrette au chocolat"),
-                'es': ("Barquillo de chocolate", "envoltorio amarillo, barquillo con chocolate")},</code></pre>
-      <p>The second text is how the robot describes the candy, so say what a visitor
-        sees: colour, shape, taste.</p>
     </li>
+
+    <li>
+      <h3>Tell CandyTron what it is and how it tastes</h3>
+      <p>Every candy the model knows needs an entry in
+        <code>candytron_mcp/transtable.py</code>. A candy that is not in this table is
+        <strong>left out of what the robot is told</strong>, so it will never offer it, even
+        though the camera sees it. The entry has a spoken name and a short description in
+        each of the five languages:</p>
+<pre><code>"Kexchoklad": { 'en': ("Kex chocolate", "yellow and orange bar, wafer in milk chocolate"),
+                'sv': ("Kexchoklad", "gul och orange, rån med mjölkchoklad"),
+                'de': ("Kex-Schokolade", "gelb-orange, Waffel in Milchschokolade"),
+                'fr': ("Chocolat Kex", "jaune et orange, gaufrette au chocolat au lait"),
+                'es': ("Chocolate Kex", "amarillo y naranja, barquillo con chocolate con leche")},</code></pre>
+      <ul>
+        <li>The key (<code>"Kexchoklad"</code>) is the name in <code>data.yaml</code>. The
+          spoken name can differ: <code>MarianneBlue</code> is said as "Marianne toffee".</li>
+        <li>The description is what the robot tells visitors, and what it matches against
+          when someone asks for "something with licorice": the <strong>wrapper colour</strong>
+          (so people can point at it) and the <strong>taste</strong>.</li>
+        <li><strong>Ask for the taste, do not guess it.</strong> The wrapper can be read off the
+          photos, but the taste of a local or company candy cannot. Ask whoever brought the
+          candy, and leave the taste out until you know it.</li>
+        <li>Check that every class has an entry:
+<pre><code>uv run python -c "from transtable import transtable; from ultralytics import YOLO; print([n for n in YOLO('models/best-m.pt').names.values() if n not in transtable] or 'all described')"</code></pre></li>
+        <li>CandyTron reads the table when it starts: restart it after a change.</li>
+      </ul>
+</li>
 
     <li>
       <h3>Add it to the simulator (optional)</h3>
@@ -182,6 +248,45 @@ uv run pytest test_sim_table.py</code></pre>
         that situation and go round again: mistakes show what to photograph next.</p>
     </li>
   </ol>
+
+  <h2 id="first-round">The first round, December 2026</h2>
+  <p>The first time we did this, 38 photos taught it eleven new candies, and the newer
+    Gräddkola wrapper. Most names come from the wrapper; RISE's own candy comes in
+    red, blue and yellow.</p>
+  <figure class="shot">
+    <img src="img/teach-candies.jpg" width="1140" height="400"
+         alt="Twelve candy pictures with their names: Bounty, Delizie, FazerBlue, Japp, Kexchoklad, MarianneBlue, RiseBlue, RiseRed, RiseYellow, Rollo, Twix and VanillaFudge (Delizie is DelizeCaramel in the dataset).">
+    <figcaption>The candies of the first round, as the table camera sees them.</figcaption>
+  </figure>
+  <p>What we learned:</p>
+  <ul>
+    <li>Name a candy as the old model did if it already knows it: the beige wrapper turned out
+      to be Gräddkola, which is <code>VanillaFudge</code>, not a new candy.</li>
+    <li>Read the wrapper before guessing. Zoomed in, the red foil says ROLLO.</li>
+    <li>Candies of one kind in several colours get one name per colour
+      (<code>RiseRed</code>, <code>RiseBlue</code>, <code>RiseYellow</code>), so the robot can hand
+      out the colour a visitor asks for.</li>
+    <li>Check names against candies the old model knew under another name. The orange
+      Delizie is a caramel, a different candy from the old <code>DelizeMint</code>, so it
+      became <code>DelizeCaramel</code>.</li>
+    <li>The tastes came from the people who brought the candy, not from the photos:</li>
+  </ul>
+  <table>
+    <tr><th>Candy</th><th>The robot says (sv)</th><th>Description (sv)</th></tr>
+    <tr><td><code>Bounty</code></td><td>Bounty</td><td>blå och grön, kokos med mjölkchoklad</td></tr>
+    <tr><td><code>DelizeCaramel</code></td><td>Delizie kola</td><td>orange, kola</td></tr>
+    <tr><td><code>FazerBlue</code></td><td>Fazer Blå</td><td>mörkblå med guldfärgade ändar, mjölkchoklad</td></tr>
+    <tr><td><code>Japp</code></td><td>Japp</td><td>svart, choklad med kola och nougat</td></tr>
+    <tr><td><code>Kexchoklad</code></td><td>Kexchoklad</td><td>gul och orange, rån med mjölkchoklad</td></tr>
+    <tr><td><code>MarianneBlue</code></td><td>Marianne toffee</td><td>vit med blå ränder, mintkaramell med toffee i mitten</td></tr>
+    <tr><td><code>RiseBlue</code></td><td>Blå RISE-godis</td><td>ljusblå med RISE-loggan, lakrits och päron</td></tr>
+    <tr><td><code>RiseRed</code></td><td>Röd RISE-godis</td><td>röd med RISE-loggan, lakrits och hallon</td></tr>
+    <tr><td><code>RiseYellow</code></td><td>Gul RISE-godis</td><td>gul, mint med kola i mitten</td></tr>
+    <tr><td><code>Rollo</code></td><td>Rollo</td><td>blank röd och guld, gräddkola</td></tr>
+    <tr><td><code>Twix</code></td><td>Twix</td><td>guldfärgad, kex med kola och mjölkchoklad</td></tr>
+  </table>
+  <p>The model of this round is <code>candytron-yolo11m-24cls.pt</code> (24 candies) in the
+    candy dataset; Rollo and Marianne toffee had the fewest photos and are its weakest.</p>
 
   <h2 id="share">Sharing the new model</h2>
   <p>To give everyone the new model, add the photos, labels, <code>data.yaml</code> and the
